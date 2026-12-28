@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Таксопарк Druzhba — работа водителем Яндекс Такси в Бишкеке</title>
+  <meta name="description" content="Подключение к Яндекс Такси в Бишкеке через таксопарк Druzhba. Комиссия парка 1.5%, моментальные выплаты 24/7, бонус новым водителям 500 сом.">
+  <!-- Превью ссылки в WhatsApp, Telegram, Instagram и Facebook.
+       Полный адрес картинки подставляет сборка (build.mjs) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Таксопарк Druzhba">
+  <meta property="og:title" content="Таксопарк Druzhba — работа в Яндекс Такси, Бишкек">
+  <meta property="og:description" content="Комиссия парка всего 1.5%, моментальные выплаты 24/7, бонус новым водителям 500 сом.">
+  <meta property="og:image" content="preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Таксопарк Druzhba: комиссия парка всего 1.5%">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#14171c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='221 104 640 640'%3E%3Crect x='221' y='104' width='640' height='640' rx='130' fill='%23FFDD00'/%3E%3Cpath fill='%2314171c' fill-rule='evenodd' d='M304 212H567A212 212 0 0 1 567 636H495V574H367V481H338V602H467V636H304V448H400V541H529V602H567A178 178 0 0 0 567 246H338V386H367V273H529V306H400V419H304ZM558 273H567A151 151 0 0 1 567 575H558V541H567A117.5 117.5 0 0 0 567 306H558ZM433 334H466V513H433ZM495 334H591V513H495ZM528 366V480H558V366Z'/%3E%3C/svg%3E">
+
+  <!-- Шрифты: subset cyrillic-ext нужен для кыргызских букв ң, ө, ү -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            taxi: { DEFAULT: '#FFDD00', dark: '#F2C900' },
+            ink: { 950: '#14171c', 900: '#1b1f26', 800: '#252a33', 700: '#363d49', 500: '#6b7484' }
+          },
+          fontFamily: {
+            sans: ['"Golos Text"', 'system-ui', 'sans-serif'],
+            display: ['Unbounded', '"Golos Text"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+    h1, h2, h3 { text-wrap: balance; }
+    :focus-visible { outline: 3px solid #FFDD00; outline-offset: 3px; }
+    .on-yellow :focus-visible { outline-color: #14171c; }
+
+    /* Шашечки такси */
+    .checker {
+      height: 16px;
+      background: repeating-conic-gradient(#14171c 0 25%, #FFDD00 0 50%) 0 0 / 16px 16px;
+    }
+
+    /* Бегущая строка: сдвиг на половину дорожки (4 копии текста из 8) незаметно замыкает круг */
+    .ticker { overflow: hidden; }
+    .ticker-track { display: flex; width: max-content; animation: ticker 60s linear infinite; will-change: transform; }
+    .ticker-track span { flex: none; white-space: pre; line-height: 40px; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    @media (hover: hover) { .ticker:hover .ticker-track { animation-play-state: paused; } }
+
+    /* Плафон на крыше такси */
+    .roof-sign { clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%); }
+
+    /* Ползунки калькулятора */
+    .slider {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 32px; background: transparent; cursor: pointer;
+    }
+    .slider::-webkit-slider-runnable-track {
+      height: 10px; border-radius: 99px;
+      background: linear-gradient(to right, #14171c var(--fill, 50%), rgba(20, 23, 28, .2) var(--fill, 50%));
+    }
+    .slider::-moz-range-track { height: 10px; border-radius: 99px; background: rgba(20, 23, 28, .2); }
+    .slider::-moz-range-progress { height: 10px; border-radius: 99px; background: #14171c; }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px;
+      border-radius: 50%; background: #fff; border: 8px solid #14171c;
+    }
+    .slider::-moz-range-thumb {
+      width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 8px solid #14171c;
+    }
+
+    /* FAQ */
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+
+    /* Модальное окно */
+    dialog::backdrop { background: rgba(10, 12, 15, .75); backdrop-filter: blur(4px); }
+    dialog[open] { animation: pop .25s ease-out; }
+    @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      /* Если в системе отключена анимация, показываем текст целиком и без движения */
+      .ticker-track { width: auto; justify-content: center; animation: none; }
+      .ticker-track span { white-space: normal; line-height: 1.4; padding: 8px 16px; flex: 0 1 auto; text-align: center; }
+      .ticker-track span + span { display: none; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink-950 text-slate-200 font-sans antialiased">
+
+  <!-- Эмблема Druzhba и иконка WhatsApp (в Lucide нет логотипа WhatsApp) -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="logo" viewBox="304 212 475 424"><path fill="currentColor" fill-rule="evenodd" d="M304 212H567A212 212 0 0 1 567 636H495V574H367V481H338V602H467V636H304V448H400V541H529V602H567A178 178 0 0 0 567 246H338V386H367V273H529V306H400V419H304ZM558 273H567A151 151 0 0 1 567 575H558V541H567A117.5 117.5 0 0 0 567 306H558ZM433 334H466V513H433ZM495 334H591V513H495ZM528 366V480H558V366Z"/></symbol>
+    <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+  </svg>
+
+  <!-- ==================== БЕГУЩАЯ СТРОКА ==================== -->
+  <!-- Текст повторён 8 раз, чтобы строка была непрерывной и на широких экранах -->
+  <div id="top" class="ticker bg-taxi text-ink-950 text-base font-bold">
+    <div class="ticker-track">
+      <span data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+      <span aria-hidden="true" data-i18n="ticker"></span>
+    </div>
+  </div>
+
+  <!-- ==================== ШАПКА ==================== -->
+  <header class="sticky top-0 z-40 bg-ink-950/95 backdrop-blur border-b border-ink-800">
+    <div class="max-w-6xl mx-auto px-4 h-[88px] flex items-center justify-between gap-2 sm:gap-4">
+      <a href="#top" class="flex flex-col items-center gap-1.5 shrink-0 font-extrabold uppercase leading-none whitespace-nowrap text-white text-[11px] min-[360px]:text-[13px]">
+        <svg class="h-11 w-[49px] text-taxi" aria-hidden="true"><use href="#logo"/></svg>
+        <span data-i18n="brandFull"></span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-6 text-[15px] font-medium text-slate-300" data-i18n-aria="navLabel">
+        <a class="hover:text-taxi transition-colors" href="#conditions" data-i18n="navConditions"></a>
+        <a class="hover:text-taxi transition-colors" href="#calculator" data-i18n="navCalculator"></a>
+        <a class="hover:text-taxi transition-colors" href="#fleet" data-i18n="navFleet"></a>
+        <a class="hover:text-taxi transition-colors" href="#register" data-i18n="navRegister"></a>
+        <a class="hover:text-taxi transition-colors" href="#contacts" data-i18n="navContacts"></a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex rounded-lg bg-ink-800 p-1" role="group" data-i18n-aria="langLabel">
+          <button type="button" data-lang="ru" class="lang-btn min-w-[40px] h-9 px-2 rounded-md text-sm font-bold transition-colors">RU</button>
+          <button type="button" data-lang="kg" class="lang-btn min-w-[40px] h-9 px-2 rounded-md text-sm font-bold transition-colors">KG</button>
+        </div>
+        <a href="#register" class="hidden sm:inline-flex items-center h-11 px-5 rounded-lg bg-taxi text-ink-950 font-bold whitespace-nowrap hover:bg-taxi-dark transition-colors" data-i18n="becomeDriver"></a>
+        <button type="button" id="menuBtn" class="lg:hidden grid place-items-center w-11 h-11 rounded-lg bg-ink-800 text-white" aria-expanded="false" aria-controls="mobileMenu" data-i18n-aria="menuLabel">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileMenu" class="hidden lg:hidden border-t border-ink-800 px-4 pb-5 pt-2 text-lg font-medium" data-i18n-aria="navLabel">
+      <a class="block py-3 border-b border-ink-800" href="#conditions" data-i18n="navConditions"></a>
+      <a class="block py-3 border-b border-ink-800" href="#calculator" data-i18n="navCalculator"></a>
+      <a class="block py-3 border-b border-ink-800" href="#fleet" data-i18n="navFleet"></a>
+      <a class="block py-3 border-b border-ink-800" href="#register" data-i18n="navRegister"></a>
+      <a class="block py-3" href="#contacts" data-i18n="navContacts"></a>
+      <a class="sm:hidden mt-3 flex items-center justify-center h-12 rounded-lg bg-taxi text-ink-950 font-bold" href="#register" data-i18n="becomeDriver"></a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ==================== ГЛАВНЫЙ ЭКРАН ==================== -->
+    <section class="max-w-6xl mx-auto px-4 pt-10 pb-16 lg:py-20 grid lg:grid-cols-[1.35fr_1fr] gap-12 lg:gap-16 items-center">
+      <div>
+        <h1 class="text-[1.75rem] sm:text-4xl lg:text-[2.75rem] font-extrabold leading-[1.18] sm:leading-[1.18] lg:leading-[1.18] text-white" data-i18n-html="heroTitle"></h1>
+        <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          <a href="#register" class="inline-flex items-center justify-center gap-2 min-h-[56px] px-5 sm:whitespace-nowrap rounded-xl bg-taxi text-ink-950 text-lg font-bold hover:bg-taxi-dark transition-colors">
+            <i data-lucide="clipboard-pen" class="w-5 h-5 shrink-0"></i><span data-i18n="heroRegister"></span>
+          </a>
+          <a href="https://wa.me/996222151551" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 min-h-[56px] px-5 sm:whitespace-nowrap rounded-xl border-2 border-ink-700 text-white text-lg font-bold hover:border-[#25D366] transition-colors">
+            <svg class="w-5 h-5 shrink-0 text-[#25D366]" aria-hidden="true"><use href="#wa"/></svg><span data-i18n="heroWhatsapp"></span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Таксометр: сколько остаётся водителю с 1000 сом -->
+      <div class="max-w-md w-full mx-auto">
+        <div class="roof-sign mx-auto w-44 bg-taxi text-ink-950 text-center font-display font-bold py-2.5">DRUZHBA</div>
+        <div class="rounded-2xl bg-ink-800 overflow-hidden">
+          <div class="checker"></div>
+          <div class="p-6 sm:p-7">
+            <dl class="space-y-3 text-slate-300">
+              <div class="flex justify-between gap-4"><dt data-i18n="meterOrders"></dt><dd class="font-semibold text-white whitespace-nowrap tabular-nums"><span>1 000</span> <span data-i18n="som"></span></dd></div>
+              <div class="flex justify-between gap-4"><dt data-i18n="meterFee"></dt><dd class="font-semibold text-white whitespace-nowrap tabular-nums"><span>−15</span> <span data-i18n="som"></span></dd></div>
+            </dl>
+            <div class="mt-5 rounded-xl bg-ink-950 p-5">
+              <p class="text-slate-400" data-i18n="meterYours"></p>
+              <p class="mt-1 font-display font-bold text-taxi text-5xl sm:text-6xl tabular-nums">985 <span class="text-2xl" data-i18n="som"></span></p>
+            </div>
+            <p class="mt-4 text-sm text-slate-400" data-i18n="meterNote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ПРЕИМУЩЕСТВА ==================== -->
+    <section id="conditions" class="bg-ink-900 py-16 lg:py-24">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="text-3xl lg:text-4xl font-extrabold text-white" data-i18n="benefitsTitle"></h2>
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="rounded-2xl bg-taxi text-ink-950 p-6">
+            <i data-lucide="percent" class="w-9 h-9"></i>
+            <h3 class="mt-6 text-xl font-bold leading-snug" data-i18n="b1Title"></h3>
+            <p class="mt-3 leading-relaxed" data-i18n="b1Text"></p>
+          </article>
+          <article class="rounded-2xl bg-ink-800 p-6">
+            <i data-lucide="credit-card" class="w-9 h-9 text-taxi"></i>
+            <h3 class="mt-6 text-xl font-bold leading-snug text-white" data-i18n="b2Title"></h3>
+            <p class="mt-3 leading-relaxed text-slate-300" data-i18n="b2Text"></p>
+          </article>
+          <article class="rounded-2xl bg-ink-800 p-6">
+            <i data-lucide="headset" class="w-9 h-9 text-taxi"></i>
+            <h3 class="mt-6 text-xl font-bold leading-snug text-white" data-i18n="b3Title"></h3>
+            <p class="mt-3 leading-relaxed text-slate-300" data-i18n="b3Text"></p>
+          </article>
+          <article class="rounded-2xl bg-ink-800 p-6">
+            <i data-lucide="gift" class="w-9 h-9 text-taxi"></i>
+            <h3 class="mt-6 text-xl font-bold leading-snug text-white" data-i18n="b4Title"></h3>
+            <p class="mt-3 leading-relaxed text-slate-300" data-i18n="b4Text"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== КАЛЬКУЛЯТОР ==================== -->
+    <section id="calculator" class="on-yellow bg-taxi text-ink-950 py-16 lg:py-24">
+      <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+        <div>
+          <h2 class="text-3xl lg:text-4xl font-extrabold" data-i18n="calcTitle"></h2>
+          <p class="mt-3 text-lg" data-i18n="calcLead"></p>
+
+          <div class="mt-9">
+            <div class="flex items-baseline justify-between gap-4">
+              <label for="hours" class="text-lg font-semibold" data-i18n="calcHours"></label>
+              <output id="hoursOut" for="hours" class="text-2xl font-extrabold whitespace-nowrap"></output>
+            </div>
+            <input id="hours" type="range" min="2" max="14" step="1" value="8" class="slider mt-2">
+            <div class="flex justify-between text-sm font-medium" aria-hidden="true"><span>2</span><span>14</span></div>
+          </div>
+
+          <div class="mt-7">
+            <div class="flex items-baseline justify-between gap-4">
+              <label for="days" class="text-lg font-semibold" data-i18n="calcDays"></label>
+              <output id="daysOut" for="days" class="text-2xl font-extrabold whitespace-nowrap"></output>
+            </div>
+            <input id="days" type="range" min="1" max="7" step="1" value="5" class="slider mt-2">
+            <div class="flex justify-between text-sm font-medium" aria-hidden="true"><span>1</span><span>7</span></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-ink-950 text-slate-300 p-6 sm:p-8" aria-live="polite">
+          <p data-i18n="calcMonth"></p>
+          <p class="mt-1 font-display font-bold text-taxi text-4xl sm:text-5xl tabular-nums whitespace-nowrap"><span id="monthNet"></span> <span class="text-xl" data-i18n="som"></span></p>
+          <p class="mt-6" data-i18n="calcWeek"></p>
+          <p class="mt-1 font-display font-bold text-white text-3xl tabular-nums whitespace-nowrap"><span id="weekNet"></span> <span class="text-lg" data-i18n="som"></span></p>
+          <dl class="mt-6 pt-5 border-t border-ink-700 space-y-2">
+            <div class="flex justify-between gap-4"><dt data-i18n="calcGross"></dt><dd class="text-white font-semibold whitespace-nowrap tabular-nums"><span id="weekGross"></span> <span data-i18n="som"></span></dd></div>
+            <div class="flex justify-between gap-4"><dt data-i18n="calcFee"></dt><dd class="text-white font-semibold whitespace-nowrap tabular-nums"><span id="weekFee"></span> <span data-i18n="som"></span></dd></div>
+          </dl>
+          <p id="calcNote" class="mt-5 text-sm text-slate-400 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ФОРМАТЫ РАБОТЫ ==================== -->
+    <section id="fleet" class="py-16 lg:py-24">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="text-3xl lg:text-4xl font-extrabold text-white" data-i18n="fleetTitle"></h2>
+        <div class="mt-10 grid md:grid-cols-2 gap-4">
+          <article class="rounded-2xl bg-ink-800 p-6 sm:p-8 flex flex-col">
+            <i data-lucide="car" class="w-11 h-11 text-taxi"></i>
+            <h3 class="mt-5 text-2xl font-bold text-white" data-i18n="ownTitle"></h3>
+            <ul class="mt-5 mb-8 space-y-3 text-lg">
+              <li class="flex gap-3"><i data-lucide="check" class="w-6 h-6 text-taxi shrink-0 mt-0.5"></i><span data-i18n="own1"></span></li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-6 h-6 text-taxi shrink-0 mt-0.5"></i><span data-i18n="own2"></span></li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-6 h-6 text-taxi shrink-0 mt-0.5"></i><span data-i18n="own3"></span></li>
+            </ul>
+            <a href="#register" data-pick="own" class="mt-auto inline-flex items-center justify-center min-h-[52px] px-6 rounded-xl bg-taxi text-ink-950 font-bold hover:bg-taxi-dark transition-colors" data-i18n="ownCta"></a>
+          </article>
+          <article class="rounded-2xl bg-ink-800 p-6 sm:p-8 flex flex-col">
+            <i data-lucide="key-round" class="w-11 h-11 text-taxi"></i>
+            <h3 class="mt-5 text-2xl font-bold text-white" data-i18n="rentTitle"></h3>
+            <ul class="mt-5 mb-8 space-y-3 text-lg">
+              <li class="flex gap-3"><i data-lucide="check" class="w-6 h-6 text-taxi shrink-0 mt-0.5"></i><span data-i18n="rent1"></span></li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-6 h-6 text-taxi shrink-0 mt-0.5"></i><span data-i18n="rent2"></span></li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-6 h-6 text-taxi shrink-0 mt-0.5"></i><span data-i18n="rent3"></span></li>
+            </ul>
+            <a href="#register" data-pick="rent" class="mt-auto inline-flex items-center justify-center min-h-[52px] px-6 rounded-xl border-2 border-taxi text-taxi font-bold hover:bg-taxi hover:text-ink-950 transition-colors" data-i18n="rentCta"></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ФОРМА РЕГИСТРАЦИИ ==================== -->
+    <section id="register" class="bg-ink-900 py-16 lg:py-24">
+      <div class="max-w-2xl mx-auto px-4">
+        <h2 class="text-3xl lg:text-4xl font-extrabold text-white" data-i18n="formTitle"></h2>
+        <p class="mt-3 text-lg text-slate-300" data-i18n="formLead"></p>
+
+        <form id="driverForm" class="mt-9 space-y-7" novalidate>
+          <div>
+            <label for="fullName" class="block mb-2 font-semibold text-white" data-i18n="fName"></label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" data-i18n-placeholder="fNamePh" aria-describedby="err-name"
+              class="w-full h-14 px-4 rounded-xl bg-ink-800 border-2 border-ink-700 text-white text-lg placeholder:text-slate-400 focus:border-taxi focus:outline-none">
+            <p id="err-name" class="mt-2 text-red-300 font-medium" role="alert" hidden></p>
+          </div>
+
+          <div>
+            <label for="phone" class="block mb-2 font-semibold text-white" data-i18n="fPhone"></label>
+            <div class="flex h-14 rounded-xl bg-ink-800 border-2 border-ink-700 text-lg focus-within:border-taxi overflow-hidden">
+              <span class="flex items-center pl-4 pr-3 text-slate-300 font-semibold">+996</span>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="555 12-34-56" aria-describedby="err-phone"
+                class="flex-1 min-w-0 bg-transparent text-white placeholder:text-slate-400 focus:outline-none">
+            </div>
+            <p id="err-phone" class="mt-2 text-red-300 font-medium" role="alert" hidden></p>
+          </div>
+
+          <fieldset>
+            <legend class="mb-2 font-semibold text-white" data-i18n="fFormat"></legend>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="format" value="own" checked class="peer sr-only">
+                <span class="flex items-center gap-3 h-14 px-4 rounded-xl bg-ink-800 border-2 border-ink-700 text-white font-medium peer-checked:border-taxi peer-checked:bg-taxi peer-checked:text-ink-950 peer-focus-visible:ring-4 peer-focus-visible:ring-taxi/40 transition-colors">
+                  <i data-lucide="car" class="w-6 h-6 shrink-0"></i><span data-i18n="fOwn"></span>
+                </span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="format" value="rent" class="peer sr-only">
+                <span class="flex items-center gap-3 h-14 px-4 rounded-xl bg-ink-800 border-2 border-ink-700 text-white font-medium peer-checked:border-taxi peer-checked:bg-taxi peer-checked:text-ink-950 peer-focus-visible:ring-4 peer-focus-visible:ring-taxi/40 transition-colors">
+                  <i data-lucide="key-round" class="w-6 h-6 shrink-0"></i><span data-i18n="fRent"></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div data-photos>
+            <p class="mb-2 font-semibold text-white" data-i18n="fLicense"></p>
+            <input id="license" type="file" accept="image/*" multiple class="peer sr-only" aria-describedby="err-license">
+            <label for="license" class="flex items-center gap-4 p-4 rounded-xl bg-ink-800 border-2 border-dashed border-ink-500 cursor-pointer hover:border-taxi peer-focus-visible:border-taxi transition-colors">
+              <i data-lucide="id-card" class="w-8 h-8 text-taxi shrink-0"></i>
+              <span><span class="block font-semibold text-white" data-i18n="fAddPhoto"></span><span class="block text-slate-300" data-i18n="fLicenseHint"></span></span>
+            </label>
+            <ul id="licenseList" class="flex flex-wrap gap-3 mt-3 empty:hidden"></ul>
+            <p id="err-license" class="mt-2 text-red-300 font-medium" role="alert" hidden></p>
+          </div>
+
+          <div data-photos>
+            <p class="mb-2 font-semibold text-white"><span data-i18n="fTech"></span> <span id="techOptional" class="font-normal text-slate-400" data-i18n="fOptional" hidden></span></p>
+            <input id="tech" type="file" accept="image/*" multiple class="peer sr-only" aria-describedby="err-tech">
+            <label for="tech" class="flex items-center gap-4 p-4 rounded-xl bg-ink-800 border-2 border-dashed border-ink-500 cursor-pointer hover:border-taxi peer-focus-visible:border-taxi transition-colors">
+              <i data-lucide="file-image" class="w-8 h-8 text-taxi shrink-0"></i>
+              <span><span class="block font-semibold text-white" data-i18n="fAddPhoto"></span><span class="block text-slate-300" data-i18n="fTechHint"></span></span>
+            </label>
+            <ul id="techList" class="flex flex-wrap gap-3 mt-3 empty:hidden"></ul>
+            <p id="err-tech" class="mt-2 text-red-300 font-medium" role="alert" hidden></p>
+          </div>
+
+          <div>
+            <p id="err-form" class="mb-4 rounded-xl bg-red-950 border border-red-800 text-red-100 p-4" role="alert" hidden></p>
+            <button id="submitBtn" type="submit" class="w-full min-h-[60px] px-6 py-3 rounded-xl bg-taxi text-ink-950 text-lg font-bold hover:bg-taxi-dark transition-colors disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-3">
+              <svg id="spinner" class="w-6 h-6 animate-spin shrink-0 hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <span id="submitText" aria-live="polite"></span>
+            </button>
+            <p class="mt-4 text-sm text-slate-400 leading-relaxed" data-i18n="fConsent"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ==================== -->
+    <section id="faq" class="py-16 lg:py-24">
+      <div class="max-w-3xl mx-auto px-4">
+        <h2 class="text-3xl lg:text-4xl font-extrabold text-white" data-i18n="faqTitle"></h2>
+        <div class="mt-8 border-t border-ink-700">
+          <details name="faq" class="group border-b border-ink-700" open>
+            <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer text-lg font-semibold text-white"><span data-i18n="q1"></span><i data-lucide="chevron-down" class="w-6 h-6 text-taxi shrink-0 transition-transform group-open:rotate-180"></i></summary>
+            <p class="pb-6 pr-10 leading-relaxed text-slate-300" data-i18n="a1"></p>
+          </details>
+          <details name="faq" class="group border-b border-ink-700">
+            <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer text-lg font-semibold text-white"><span data-i18n="q2"></span><i data-lucide="chevron-down" class="w-6 h-6 text-taxi shrink-0 transition-transform group-open:rotate-180"></i></summary>
+            <p class="pb-6 pr-10 leading-relaxed text-slate-300" data-i18n="a2"></p>
+          </details>
+          <details name="faq" class="group border-b border-ink-700">
+            <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer text-lg font-semibold text-white"><span data-i18n="q3"></span><i data-lucide="chevron-down" class="w-6 h-6 text-taxi shrink-0 transition-transform group-open:rotate-180"></i></summary>
+            <p class="pb-6 pr-10 leading-relaxed text-slate-300" data-i18n="a3"></p>
+          </details>
+          <details name="faq" class="group border-b border-ink-700">
+            <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer text-lg font-semibold text-white"><span data-i18n="q4"></span><i data-lucide="chevron-down" class="w-6 h-6 text-taxi shrink-0 transition-transform group-open:rotate-180"></i></summary>
+            <p class="pb-6 pr-10 leading-relaxed text-slate-300" data-i18n="a4"></p>
+          </details>
+          <details name="faq" class="group border-b border-ink-700">
+            <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer text-lg font-semibold text-white"><span data-i18n="q5"></span><i data-lucide="chevron-down" class="w-6 h-6 text-taxi shrink-0 transition-transform group-open:rotate-180"></i></summary>
+            <p class="pb-6 pr-10 leading-relaxed text-slate-300" data-i18n="a5"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ПОДВАЛ ==================== -->
+  <footer id="contacts" class="bg-ink-900">
+    <div class="checker"></div>
+    <div class="max-w-6xl mx-auto px-4 pt-14 pb-28 grid md:grid-cols-[1fr_1.2fr_auto] gap-10">
+      <div>
+        <svg class="h-24 w-[108px] mb-4 text-taxi" aria-hidden="true"><use href="#logo"/></svg>
+        <p class="text-2xl font-extrabold uppercase text-white" data-i18n="brandFull"></p>
+        <p class="mt-3 flex items-center gap-2 text-lg"><i data-lucide="map-pin" class="w-5 h-5 text-taxi"></i><span data-i18n="city"></span></p>
+      </div>
+      <div class="space-y-3 text-lg">
+        <a href="tel:+996222151551" class="flex items-center gap-3 min-h-[36px] hover:text-taxi transition-colors"><i data-lucide="phone" class="w-5 h-5 text-taxi shrink-0"></i><span class="whitespace-nowrap">+996 222 15-15-51</span></a>
+        <a href="https://wa.me/996222151551" target="_blank" rel="noopener" class="flex items-center gap-3 min-h-[36px] hover:text-taxi transition-colors"><svg class="w-5 h-5 text-[#25D366] shrink-0" aria-hidden="true"><use href="#wa"/></svg><span class="whitespace-nowrap">WhatsApp: +996 222 15-15-51</span></a>
+        <a href="https://instagram.com/taksopark_yandex" target="_blank" rel="noopener" class="flex items-center gap-3 min-h-[36px] hover:text-taxi transition-colors"><i data-lucide="instagram" class="w-5 h-5 text-taxi shrink-0"></i><span>@taksopark_yandex</span></a>
+      </div>
+      <div>
+        <a id="telegramSupport" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 rounded-xl bg-[#1c82b8] text-white font-bold hover:bg-[#176e9c] transition-colors">
+          <i data-lucide="send" class="w-5 h-5"></i><span data-i18n="tgSupport"></span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Плавающая кнопка WhatsApp -->
+  <a href="https://wa.me/996222151551" target="_blank" rel="noopener" data-i18n-aria="heroWhatsapp"
+     class="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-30 grid place-items-center w-[60px] h-[60px] rounded-full bg-[#25D366] text-white shadow-lg shadow-black/40 hover:scale-105 transition-transform">
+    <svg class="w-8 h-8" aria-hidden="true"><use href="#wa"/></svg>
+  </a>
+
+  <!-- Модальное окно -->
+  <dialog id="modal" aria-labelledby="modalTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-ink-800 text-slate-200 p-0 overflow-hidden">
+    <div class="checker"></div>
+    <div class="p-7 text-center">
+      <span id="modalIconOk" class="mx-auto grid place-items-center w-20 h-20 rounded-full bg-taxi text-ink-950"><i data-lucide="check" class="w-11 h-11"></i></span>
+      <span id="modalIconWa" class="mx-auto grid place-items-center w-20 h-20 rounded-full bg-[#25D366] text-white"><svg class="w-11 h-11" aria-hidden="true"><use href="#wa"/></svg></span>
+      <h2 id="modalTitle" class="mt-6 text-2xl font-extrabold text-white"></h2>
+      <p id="modalText" class="mt-3 text-lg leading-relaxed"></p>
+      <p id="modalWarn" class="mt-4 rounded-xl bg-ink-950 p-4 text-left" hidden></p>
+      <a id="modalWaLink" href="#" target="_blank" rel="noopener" class="mt-7 flex items-center justify-center h-14 rounded-xl border-2 border-[#25D366] text-white text-lg font-bold hover:bg-[#25D366] hover:text-ink-950 transition-colors" data-i18n="waOpen"></a>
+      <button type="button" id="modalClose" class="mt-3 w-full h-14 rounded-xl bg-taxi text-ink-950 text-lg font-bold hover:bg-taxi-dark transition-colors" data-i18n="modalOk"></button>
+    </div>
+  </dialog>
+
+  <script>
+    // Supabase: Project URL и публичный ключ (publishable или anon).
+    // На Vercel их подставляет сборка из переменных SUPABASE_URL и SUPABASE_KEY, здесь оставьте пустыми.
+    // Без этих значений заявки из формы уходят в WhatsApp.
+    // ВАЖНО: ключ secret / service_role сюда вписывать нельзя, он открывает доступ ко всем документам
+    const SUPABASE_URL = '';
+    const SUPABASE_KEY = '';
+    // Номер WhatsApp для заявок, только цифры
+    const WHATSAPP_NUMBER = '996222151551';
+
+    // ==================== НАСТРОЙКИ ====================
+    // Ссылка кнопки Telegram-поддержки. Можно заменить на https://t.me/имя_пользователя
+    const TELEGRAM_SUPPORT_URL = 'https://t.me/+996222151551';
+    // Средняя сумма заказов за час на линии, сом. Впишите реальную цифру вашего парка
+    const AVG_INCOME_PER_HOUR = 350;
+    // Комиссия парка: 1.5%
+    const PARK_FEE = 0.015;
+    // Максимум фотографий в одном поле
+    const MAX_FILES = 6;
+
+    // ==================== ПЕРЕВОДЫ ====================
+    const translations = {
+      ru: {
+        pageTitle: 'Таксопарк Druzhba — работа водителем Яндекс Такси в Бишкеке',
+        ticker: '🔥 Комиссия таксопарка всего 1.5% • Моментальные выплаты 24/7 • Бонусы новым водителям • Подключение за 10 минут • ',
+        brandFull: 'Таксопарк Druzhba',
+        navLabel: 'Меню сайта',
+        menuLabel: 'Открыть или закрыть меню',
+        langLabel: 'Выбор языка',
+        navConditions: 'Условия',
+        navCalculator: 'Калькулятор',
+        navFleet: 'Автопарк',
+        navRegister: 'Регистрация',
+        navContacts: 'Контакты',
+        becomeDriver: 'Стать водителем',
+        som: 'сом',
+
+        heroTitle: 'Подключайся к Яндекс Такси в Бишкеке через официального партнера — таксопарк Druzhba с комиссией <span class="text-taxi whitespace-nowrap">всего 1.5%</span> и зарабатывай ежедневно!',
+        heroRegister: 'Зарегистрироваться онлайн',
+        heroWhatsapp: 'Написать в WhatsApp',
+        meterOrders: 'Заказы',
+        meterFee: 'Комиссия парка 1.5%',
+        meterYours: 'Остаётся вам',
+        meterNote: 'Без учёта комиссии сервиса Яндекс и расходов на топливо.',
+
+        benefitsTitle: 'Условия для водителей',
+        b1Title: 'Супернизкая комиссия парка — всего 1.5%',
+        b1Text: 'С каждой 1000 сом парк берёт только 15 сом.',
+        b2Title: 'Моментальные выплаты 24/7',
+        b2Text: 'На карту любого банка КР: МБанк, О!Деньги, Элкарт и др.',
+        b3Title: 'Круглосуточная техподдержка 24/7',
+        b3Text: 'Поможем с приложением, заказами и выплатами днём и ночью.',
+        b4Title: 'Приветственный бонус — 500 сом',
+        b4Text: 'Получают новые водители парка.',
+
+        calcTitle: 'Сколько вы заработаете',
+        calcLead: 'Выберите свой график, и мы посчитаем доход за вычетом комиссии парка.',
+        calcHours: 'Часов в день',
+        calcDays: 'Дней в неделю',
+        calcMonth: 'Чистый заработок в месяц',
+        calcWeek: 'Чистый заработок в неделю',
+        calcGross: 'Заказы за неделю',
+        calcFee: 'Комиссия парка 1.5%',
+        calcNote: 'Примерный расчёт: в среднем {rate} сом заказов в час. Комиссия сервиса Яндекс и расходы на топливо не учтены.',
+
+        fleetTitle: 'Выберите формат работы',
+        ownTitle: 'На своём авто',
+        own1: 'Комиссия парка 1.5%',
+        own2: 'Свободный график: выходите на линию, когда удобно',
+        own3: 'Онлайн-регистрация: фото документов отправляете с телефона',
+        ownCta: 'Подключить своё авто',
+        rentTitle: 'Аренда авто парка Druzhba',
+        rent1: 'Можно начать без своей машины',
+        rent2: 'Техпаспорт для заявки не нужен',
+        rent3: 'Наличие машин и стоимость аренды подскажет менеджер',
+        rentCta: 'Оставить заявку на аренду',
+
+        formTitle: 'Онлайн-регистрация водителя',
+        formLead: 'Заполните данные и приложите фото документов прямо с телефона.',
+        fName: 'ФИО водителя',
+        fNamePh: 'Фамилия Имя Отчество',
+        fPhone: 'Номер телефона',
+        fFormat: 'Формат работы',
+        fOwn: 'На своём авто',
+        fRent: 'Нужна аренда авто',
+        fLicense: 'Фото водительского удостоверения',
+        fLicenseHint: 'С двух сторон, чтобы текст был читаем',
+        fTech: 'Фото техпаспорта авто',
+        fTechHint: 'С двух сторон',
+        fOptional: '(необязательно)',
+        fAddPhoto: 'Добавить фото',
+        fRemove: 'Удалить фото',
+        fSubmit: 'Отправить данные на регистрацию',
+        fSending: 'Отправляем данные…',
+        fSendingPhotos: 'Отправляем фото {n} из {total}…',
+        fConsent: 'Отправляя форму, вы соглашаетесь на обработку персональных данных для регистрации в таксопарке.',
+
+        errName: 'Укажите фамилию и имя',
+        errPhone: 'Введите 9 цифр номера после +996',
+        errLicense: 'Добавьте фото водительского удостоверения',
+        errTech: 'Добавьте фото техпаспорта авто',
+        errNotImage: 'Можно прикрепить только фотографии',
+        errTooMany: 'Не больше {max} фото',
+        errSend: 'Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз или напишите нам в WhatsApp: +996 222 15-15-51.',
+
+        okTitle: 'Заявка принята!',
+        okText: 'Менеджер таксопарка Druzhba подключит вас в течение 10 минут',
+        okWarn: 'Не удалось загрузить фото: {n}. Пожалуйста, пришлите их в WhatsApp: +996 222 15-15-51.',
+        waTitle: 'Остался один шаг',
+        waText: 'Отправьте готовое сообщение в WhatsApp и приложите в чате фото документов. Менеджер таксопарка Druzhba подключит вас в течение 10 минут.',
+        waOpen: 'Открыть WhatsApp',
+        waSaved: 'Заявка и фото документов отправлены через сайт.',
+        waHello: 'Здравствуйте! Хочу подключиться к таксопарку Druzhba.',
+        waDocsOwn: 'Сейчас отправлю фото водительского удостоверения и техпаспорта.',
+        waDocsRent: 'Сейчас отправлю фото водительского удостоверения.',
+        formLeadWa: 'Заполните данные, и мы подготовим сообщение для WhatsApp. Фото документов отправите там же, в чате.',
+        fSubmitWa: 'Отправить заявку в WhatsApp',
+        a1Wa: 'Водительское удостоверение с двух сторон. Если работаете на своём авто, понадобится ещё техпаспорт. Заполните форму на этой странице, а фото документов отправьте в WhatsApp.',
+        modalOk: 'Понятно',
+
+        faqTitle: 'Частые вопросы',
+        q1: 'Какие документы нужны для регистрации?',
+        a1: 'Водительское удостоверение с двух сторон. Если работаете на своём авто, понадобится ещё техпаспорт. Фото можно приложить прямо в форме на этой странице.',
+        q2: 'Какая комиссия у парка?',
+        a2: 'Комиссия парка — 1.5%: с 1000 сом это 15 сом. Комиссия самого сервиса Яндекс удерживается отдельно.',
+        q3: 'Как выводятся деньги?',
+        a3: 'На карту любого банка КР: МБанк, О!Деньги, Элкарт и др. Выплаты моментальные и работают 24/7, включая выходные.',
+        q4: 'Можно ли работать без своей машины?',
+        a4: 'Да. Выберите в форме «Нужна аренда авто», и менеджер расскажет, какие машины свободны и сколько стоит аренда.',
+        q5: 'Как быстро меня подключат?',
+        a5: 'После отправки заявки менеджер подключит вас в течение 10 минут. Если на фото что-то не читается, мы напишем вам и попросим переснять.',
+
+        city: 'г. Бишкек',
+        tgSupport: 'Поддержка в Telegram'
+      },
+
+      kg: {
+        pageTitle: 'Таксопарк Druzhba — Бишкекте Яндекс Таксиде айдоочу болуп иштөө',
+        ticker: '🔥 Таксопарктын комиссиясы болгону 1.5% • Төлөмдөр 24/7 заматта түшөт • Жаңы айдоочуларга бонус • 10 мүнөттө кошулуу • ',
+        brandFull: 'Таксопарк Druzhba',
+        navLabel: 'Сайттын менюсу',
+        menuLabel: 'Менюну ачуу же жабуу',
+        langLabel: 'Тилди тандоо',
+        navConditions: 'Шарттар',
+        navCalculator: 'Калькулятор',
+        navFleet: 'Автопарк',
+        navRegister: 'Каттоо',
+        navContacts: 'Байланыш',
+        becomeDriver: 'Айдоочу болуу',
+        som: 'сом',
+
+        heroTitle: 'Бишкекте Яндекс Таксиге расмий өнөктөш — Таксопарк Druzhba аркылуу кошулуңуз: комиссия <span class="text-taxi whitespace-nowrap">болгону 1.5%</span>, күн сайын акча табыңыз!',
+        heroRegister: 'Онлайн катталуу',
+        heroWhatsapp: 'WhatsApp аркылуу жазуу',
+        meterOrders: 'Заказдар',
+        meterFee: 'Парктын комиссиясы 1.5%',
+        meterYours: 'Сизге калат',
+        meterNote: 'Яндекс сервисинин комиссиясы жана күйүүчү майдын чыгымы эске алынган эмес.',
+
+        benefitsTitle: 'Айдоочулар үчүн шарттар',
+        b1Title: 'Парктын өтө төмөн комиссиясы — болгону 1.5%',
+        b1Text: 'Парк ар бир 1000 сомдон 15 сом гана алат.',
+        b2Title: 'Төлөмдөр 24/7 заматта түшөт',
+        b2Text: 'КР каалаган банкынын картасына: МБанк, О!Деньги, Элкарт ж.б.',
+        b3Title: 'Күнү-түнү техникалык колдоо 24/7',
+        b3Text: 'Тиркеме, заказдар жана төлөмдөр боюнча күнү-түнү жардам беребиз.',
+        b4Title: 'Жаңы айдоочуларга бонус — 500 сом',
+        b4Text: 'Паркка жаңы кошулган айдоочуларга берилет.',
+
+        calcTitle: 'Канча акча табасыз',
+        calcLead: 'Иш графигиңизди тандаңыз, парктын комиссиясын кармап, кирешеңизди эсептеп беребиз.',
+        calcHours: 'Күнүнө канча саат',
+        calcDays: 'Жумасына канча күн',
+        calcMonth: 'Бир айлык таза киреше',
+        calcWeek: 'Бир жумалык таза киреше',
+        calcGross: 'Бир жумалык заказдар',
+        calcFee: 'Парктын комиссиясы 1.5%',
+        calcNote: 'Болжолдуу эсеп: саатына орто эсеп менен {rate} сомдук заказ. Яндекс сервисинин комиссиясы жана күйүүчү майдын чыгымы эске алынган эмес.',
+
+        fleetTitle: 'Иштөө форматын тандаңыз',
+        ownTitle: 'Өз унааңыз менен',
+        own1: 'Парктын комиссиясы 1.5%',
+        own2: 'Эркин график: өзүңүзгө ыңгайлуу убакта иштейсиз',
+        own3: 'Онлайн каттоо: документтердин сүрөтүн телефондон жөнөтөсүз',
+        ownCta: 'Өз унаамды кошуу',
+        rentTitle: 'Druzhba паркынын унаасын ижарага алуу',
+        rent1: 'Өз унааңыз жок болсо да баштай аласыз',
+        rent2: 'Арыз үчүн техпаспорт керек эмес',
+        rent3: 'Бош унаалар жана ижара баасы тууралуу менеджер айтып берет',
+        rentCta: 'Ижарага арыз калтыруу',
+
+        formTitle: 'Айдоочуну онлайн каттоо',
+        formLead: 'Маалыматыңызды толтуруп, документтердин сүрөтүн түз эле телефондон тиркеңиз.',
+        fName: 'Айдоочунун аты-жөнү',
+        fNamePh: 'Фамилиясы, аты, атасынын аты',
+        fPhone: 'Телефон номери',
+        fFormat: 'Иштөө форматы',
+        fOwn: 'Өз унаам менен',
+        fRent: 'Ижарага унаа керек',
+        fLicense: 'Айдоочулук күбөлүктүн сүрөтү',
+        fLicenseHint: 'Эки тарабы тең, жазуусу даана көрүнсүн',
+        fTech: 'Унаанын техпаспортунун сүрөтү',
+        fTechHint: 'Эки тарабы тең',
+        fOptional: '(милдеттүү эмес)',
+        fAddPhoto: 'Сүрөт кошуу',
+        fRemove: 'Сүрөттү өчүрүү',
+        fSubmit: 'Маалыматты каттоого жөнөтүү',
+        fSending: 'Маалымат жөнөтүлүүдө…',
+        fSendingPhotos: 'Сүрөт жөнөтүлүүдө: {total} ичинен {n}…',
+        fConsent: 'Форманы жөнөтүү менен таксопаркка катталуу үчүн жеке маалыматыңызды иштетүүгө макулдук бересиз.',
+
+        errName: 'Фамилияңызды жана атыңызды жазыңыз',
+        errPhone: '+996дан кийин номердин 9 санын жазыңыз',
+        errLicense: 'Айдоочулук күбөлүктүн сүрөтүн кошуңуз',
+        errTech: 'Унаанын техпаспортунун сүрөтүн кошуңуз',
+        errNotImage: 'Сүрөттөрдү гана тиркөөгө болот',
+        errTooMany: 'Эң көп дегенде {max} сүрөт',
+        errSend: 'Арыз жөнөтүлгөн жок. Интернетти текшерип, кайра аракет кылыңыз же WhatsApp аркылуу жазыңыз: +996 222 15-15-51.',
+
+        okTitle: 'Арыз кабыл алынды!',
+        okText: 'Таксопарк Druzhba менеджери сизди 10 мүнөттүн ичинде кошот',
+        okWarn: 'Жүктөлбөй калган сүрөттөр: {n}. Аларды WhatsApp аркылуу жөнөтүп коюңуз: +996 222 15-15-51.',
+        waTitle: 'Бир эле кадам калды',
+        waText: 'Даяр билдирүүнү WhatsApp аркылуу жөнөтүп, документтердин сүрөтүн чатка тиркеңиз. Таксопарк Druzhba менеджери сизди 10 мүнөттүн ичинде кошот.',
+        waOpen: 'WhatsAppты ачуу',
+        waSaved: 'Арыз жана документтердин сүрөтү сайт аркылуу жөнөтүлдү.',
+        waHello: 'Саламатсызбы! Таксопарк Druzhba менен иштегим келет.',
+        waDocsOwn: 'Азыр айдоочулук күбөлүктүн жана техпаспорттун сүрөтүн жөнөтөм.',
+        waDocsRent: 'Азыр айдоочулук күбөлүктүн сүрөтүн жөнөтөм.',
+        formLeadWa: 'Маалыматыңызды толтуруңуз, WhatsApp үчүн билдирүү даярдап беребиз. Документтердин сүрөтүн ошол эле чатка жөнөтөсүз.',
+        fSubmitWa: 'Арызды WhatsApp аркылуу жөнөтүү',
+        a1Wa: 'Айдоочулук күбөлүктүн эки тарабы. Өз унааңыз менен иштесеңиз, техпаспорт да керек болот. Ушул барактагы форманы толтуруп, документтердин сүрөтүн WhatsApp аркылуу жөнөтүңүз.',
+        modalOk: 'Түшүндүм',
+
+        faqTitle: 'Көп берилүүчү суроолор',
+        q1: 'Катталуу үчүн кандай документтер керек?',
+        a1: 'Айдоочулук күбөлүктүн эки тарабы. Өз унааңыз менен иштесеңиз, техпаспорт да керек болот. Сүрөттөрдү ушул барактагы формага эле тиркесеңиз болот.',
+        q2: 'Парктын комиссиясы канча?',
+        a2: 'Парктын комиссиясы — 1.5%: 1000 сомдон 15 сом. Яндекс сервисинин өзүнүн комиссиясы өзүнчө кармалат.',
+        q3: 'Акча кантип чыгарылат?',
+        a3: 'КР каалаган банкынын картасына: МБанк, О!Деньги, Элкарт ж.б. Төлөмдөр заматта түшөт жана 24/7, дем алыш күндөрү да иштейт.',
+        q4: 'Өз унаам жок болсо иштесем болобу?',
+        a4: 'Ооба. Формадан «Ижарага унаа керек» дегенди тандаңыз, менеджер кайсы унаалар бош экенин жана ижара баасын айтып берет.',
+        q5: 'Мени канча убакытта кошушат?',
+        a5: 'Арыз жөнөтүлгөндөн кийин менеджер сизди 10 мүнөттүн ичинде кошот. Сүрөттө бир нерсе окулбай калса, сизге жазып, кайра тартып берүүнү суранабыз.',
+
+        city: 'Бишкек ш.',
+        tgSupport: 'Telegram аркылуу колдоо'
+      }
+    };
+
+    // ==================== ЯЗЫК ====================
+    const $ = (id) => document.getElementById(id);
+    let lang = 'ru';
+
+    function t(key, vars = {}) {
+      if (!isSupabaseReady() && translations.ru[key + 'Wa']) key += 'Wa';
+      let text = translations[lang][key] ?? translations.ru[key] ?? key;
+      for (const name in vars) text = text.replace('{' + name + '}', vars[name]);
+      return text;
+    }
+
+    function setLang(next) {
+      lang = next;
+      document.documentElement.lang = lang === 'kg' ? 'ky' : 'ru';
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === lang;
+        btn.setAttribute('aria-pressed', active);
+        btn.classList.toggle('bg-taxi', active);
+        btn.classList.toggle('text-ink-950', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+
+      updateCalculator();
+      renderFiles('license');
+      renderFiles('tech');
+      renderErrors();
+      renderSubmit();
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLang(btn.dataset.lang));
+    });
+
+    // ==================== МОБИЛЬНОЕ МЕНЮ ====================
+    function toggleMenu(open) {
+      $('mobileMenu').classList.toggle('hidden', !open);
+      $('menuBtn').setAttribute('aria-expanded', open);
+    }
+    $('menuBtn').addEventListener('click', () => toggleMenu($('mobileMenu').classList.contains('hidden')));
+    $('mobileMenu').addEventListener('click', (e) => { if (e.target.closest('a')) toggleMenu(false); });
+
+    // ==================== КАЛЬКУЛЯТОР ====================
+    const money = (n) => Math.round(n).toLocaleString('ru-RU');
+
+    function plural(n, one, few, many) {
+      const d = n % 10, h = n % 100;
+      if (d === 1 && h !== 11) return one;
+      if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
+      return many;
+    }
+
+    function updateCalculator() {
+      const hours = Number($('hours').value);
+      const days = Number($('days').value);
+      const gross = AVG_INCOME_PER_HOUR * hours * days;
+      const fee = gross * PARK_FEE;
+      const week = gross - fee;
+      const month = week * 52 / 12; // среднее число недель в месяце
+
+      const hoursText = hours + ' ' + (lang === 'kg' ? 'саат' : plural(hours, 'час', 'часа', 'часов'));
+      const daysText = days + ' ' + (lang === 'kg' ? 'күн' : plural(days, 'день', 'дня', 'дней'));
+      $('hoursOut').textContent = hoursText;
+      $('daysOut').textContent = daysText;
+      $('hours').setAttribute('aria-valuetext', hoursText);
+      $('days').setAttribute('aria-valuetext', daysText);
+
+      $('weekGross').textContent = money(gross);
+      $('weekFee').textContent = '−' + money(fee);
+      $('weekNet').textContent = money(week);
+      $('monthNet').textContent = money(month);
+      $('calcNote').textContent = t('calcNote', { rate: AVG_INCOME_PER_HOUR });
+
+      for (const id of ['hours', 'days']) {
+        const s = $(id);
+        s.style.setProperty('--fill', ((s.value - s.min) / (s.max - s.min)) * 100 + '%');
+      }
+    }
+    $('hours').addEventListener('input', updateCalculator);
+    $('days').addEventListener('input', updateCalculator);
+
+    // ==================== ФОРМА: ОШИБКИ ====================
+    const errors = {}; // поле -> { key, vars }
+
+    function setError(field, key, vars) {
+      if (key) errors[field] = { key, vars }; else delete errors[field];
+      renderErrors();
+    }
+
+    function renderErrors() {
+      for (const field of ['name', 'phone', 'license', 'tech', 'form']) {
+        const el = $('err-' + field);
+        const err = errors[field];
+        el.hidden = !err;
+        el.textContent = err ? t(err.key, err.vars) : '';
+      }
+      $('fullName').setAttribute('aria-invalid', Boolean(errors.name));
+      $('phone').setAttribute('aria-invalid', Boolean(errors.phone));
+    }
+
+    // ==================== ФОРМА: ТЕЛЕФОН ====================
+    function phoneDigits() {
+      const raw = $('phone').value.trim();
+      let d = raw.replace(/\D/g, '');
+      if (d.startsWith('996') && (raw.startsWith('+') || d.length > 9)) d = d.slice(3);
+      if (d.startsWith('0')) d = d.slice(1); // 0555 12-34-56
+      return d;
+    }
+
+    function formatPhone() {
+      const d = phoneDigits().slice(0, 9);
+      let out = d.slice(0, 3);
+      if (d.length > 3) out += ' ' + d.slice(3, 5);
+      if (d.length > 5) out += '-' + d.slice(5, 7);
+      if (d.length > 7) out += '-' + d.slice(7, 9);
+      $('phone').value = out;
+    }
+
+    $('phone').addEventListener('input', (e) => {
+      setError('phone', null);
+      // При правке в середине номера не трогаем текст, чтобы курсор не прыгал
+      const atEnd = e.target.selectionStart === e.target.value.length;
+      const deleting = (e.inputType || '').startsWith('delete');
+      const startsWithCode = /^\+9?9?6?$/.test(e.target.value);
+      if (atEnd && !deleting && !startsWithCode) formatPhone();
+    });
+    $('phone').addEventListener('blur', formatPhone);
+    $('fullName').addEventListener('input', () => setError('name', null));
+
+    // ==================== ФОРМА: ФОТО ====================
+    const files = { license: [], tech: [] }; // [{ file, url }]
+
+    function addFiles(field, list) {
+      setError(field, null);
+      for (const file of list) {
+        // У HEIC на некоторых устройствах тип пустой, поэтому смотрим и на расширение
+        if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
+          setError(field, 'errNotImage');
+          continue;
+        }
+        if (files[field].length >= MAX_FILES) {
+          setError(field, 'errTooMany', { max: MAX_FILES });
+          break;
+        }
+        files[field].push({ file, url: URL.createObjectURL(file) });
+      }
+      renderFiles(field);
+    }
+
+    function clearFiles(field) {
+      files[field].forEach((item) => URL.revokeObjectURL(item.url));
+      files[field] = [];
+      renderFiles(field);
+    }
+
+    function renderFiles(field) {
+      const list = $(field + 'List');
+      list.replaceChildren(...files[field].map((item) => {
+        const li = document.createElement('li');
+        li.className = 'relative w-24 h-24 rounded-xl bg-ink-700 overflow-hidden';
+
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.file.name;
+        img.className = 'w-full h-full object-cover text-xs p-0 break-all';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'absolute top-0 right-0 w-9 h-9 grid place-items-center rounded-bl-xl bg-ink-950/90 text-white text-2xl leading-none';
+        btn.textContent = '×';
+        btn.setAttribute('aria-label', t('fRemove') + ': ' + item.file.name);
+        btn.addEventListener('click', () => {
+          if (sending) return;
+          URL.revokeObjectURL(item.url);
+          files[field] = files[field].filter((x) => x !== item);
+          renderFiles(field);
+        });
+
+        li.append(img, btn);
+        return li;
+      }));
+    }
+
+    for (const field of ['license', 'tech']) {
+      $(field).addEventListener('change', (e) => {
+        addFiles(field, [...e.target.files]);
+        e.target.value = ''; // чтобы можно было добавлять фото по одному
+      });
+    }
+
+    // ==================== ФОРМА: ФОРМАТ РАБОТЫ ====================
+    const form = $('driverForm');
+
+    function updateFormat() {
+      const rent = form.elements.format.value === 'rent';
+      $('techOptional').hidden = !rent;
+      if (rent) setError('tech', null);
+    }
+    form.querySelectorAll('[name="format"]').forEach((r) => r.addEventListener('change', updateFormat));
+
+    // Кнопки в карточках «Форматы работы» сразу выбирают нужный вариант в форме
+    document.querySelectorAll('[data-pick]').forEach((a) => {
+      a.addEventListener('click', () => {
+        form.elements.format.value = a.dataset.pick;
+        updateFormat();
+      });
+    });
+
+    // ==================== SUPABASE ====================
+    function isSecretKey(key) {
+      if (key.startsWith('sb_secret_')) return true;
+      try {
+        return JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role';
+      } catch {
+        return false;
+      }
+    }
+
+    const supabaseReady = Boolean(SUPABASE_URL && SUPABASE_KEY) && !isSecretKey(SUPABASE_KEY);
+    if (isSecretKey(SUPABASE_KEY)) {
+      console.error('В SUPABASE_KEY вписан секретный ключ. Срочно удалите его с сайта, перевыпустите в Supabase и впишите публичный ключ.');
+    }
+    function isSupabaseReady() { return supabaseReady; }
+
+    async function callSupabase(path, contentType, body, headers = {}) {
+      const response = await fetch(SUPABASE_URL.replace(/\/+$/, '') + path, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': contentType, ...headers },
+        body
+      });
+      if (response.ok) return;
+      const details = await response.json().catch(() => ({}));
+      const error = new Error('Supabase ' + response.status + ': ' + (details.message || details.error || ''));
+      error.code = details.code;
+      throw error;
+    }
+
+    // Номер заявки сохраняется до успешной отправки: повторное нажатие не создаст дубль
+    let draft = { key: '', id: '' };
+
+    async function saveApplication(data, photosCount) {
+      const phone = data.phone.replace(/[^+\d]/g, '');
+      const row = { name: data.name, phone, format: data.format, lang, photos: photosCount };
+      const key = JSON.stringify(row);
+      if (draft.key !== key) draft = { key, id: crypto.randomUUID() };
+      try {
+        await callSupabase('/rest/v1/applications', 'application/json', JSON.stringify({ id: draft.id, ...row }), { Prefer: 'return=minimal' });
+      } catch (error) {
+        if (error.code !== '23505') throw error; // 23505: эта заявка уже сохранена прошлой попыткой
+      }
+      return phone.slice(1) + '_' + draft.id; // папка для фото, так же считает база
+    }
+
+    async function uploadPhoto(folder, { item, name }) {
+      const photo = await preparePhoto(item);
+      const extension = item.file.name.split('.').pop().toLowerCase();
+      const type = photo.type || (extension === 'heif' ? 'image/heif' : 'image/heic');
+      await callSupabase('/storage/v1/object/documents/' + folder + '/' + name, type, photo, { 'x-upsert': 'false' });
+    }
+
+    // Уменьшаем большие снимки: в хранилище лимит 10 МБ на фото, а мобильный интернет бывает медленным
+    async function preparePhoto(item) {
+      const { file, url } = item;
+      if (file.size < 1.5 * 1024 * 1024 && /^image\/(jpeg|png)$/.test(file.type)) return file;
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const scale = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+        return blob || file;
+      } catch {
+        return file; // браузер не умеет открыть формат (например HEIC) — отправим оригинал
+      }
+    }
+
+    // ==================== ФОРМА: ОТПРАВКА ====================
+    let sending = false;
+    let progress = null; // { n, total }
+
+    function renderSubmit() {
+      $('submitBtn').disabled = sending;
+      $('spinner').classList.toggle('hidden', !sending);
+      $('submitText').textContent = !sending ? t('fSubmit') : progress ? t('fSendingPhotos', progress) : t('fSending');
+    }
+
+    function validate() {
+      const name = $('fullName').value.trim().replace(/\s+/g, ' ');
+      const format = form.elements.format.value;
+      setError('form', null);
+      setError('name', name.split(' ').length < 2 ? 'errName' : null);
+      setError('phone', phoneDigits().length !== 9 ? 'errPhone' : null);
+      setError('license', isSupabaseReady() && files.license.length === 0 ? 'errLicense' : null);
+      setError('tech', isSupabaseReady() && format === 'own' && files.tech.length === 0 ? 'errTech' : null);
+
+      const firstBad = [['name', 'fullName'], ['phone', 'phone'], ['license', 'license'], ['tech', 'tech']].find(([f]) => errors[f]);
+      if (firstBad) {
+        const input = $(firstBad[1]);
+        input.focus({ preventScroll: true });
+        input.parentElement.scrollIntoView({ block: 'center' });
+        return null;
+      }
+      return { name, format, phone: '+996 ' + $('phone').value };
+    }
+
+    // Ссылка на чат парка с готовым текстом заявки
+    function whatsappLink(data, saved = false) {
+      const text = [
+        t('waHello'),
+        t('fName') + ': ' + data.name,
+        t('fPhone') + ': ' + data.phone,
+        t('fFormat') + ': ' + t(data.format === 'own' ? 'fOwn' : 'fRent'),
+        t(saved ? 'waSaved' : data.format === 'own' ? 'waDocsOwn' : 'waDocsRent')
+      ].join('\n');
+      return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      formatPhone();
+      const data = validate();
+      if (!data) return;
+
+      if (!isSupabaseReady()) {
+        const url = whatsappLink(data);
+        $('modalWaLink').href = url;
+        window.open(url, '_blank', 'noopener');
+        openModal('whatsapp'); // со ссылкой, если браузер заблокировал новую вкладку
+        return;
+      }
+
+      const photos = ['license', 'tech'].flatMap((kind) =>
+        files[kind].map((item, i) => ({ item, name: kind + '-' + (i + 1) })));
+
+      sending = true;
+      progress = null;
+      renderSubmit();
+
+      try {
+        // 1) Заявка в таблицу applications
+        const folder = await saveApplication(data, photos.length);
+
+        // 2) Фото документов по одному в закрытое хранилище documents
+        let failed = 0;
+        for (let i = 0; i < photos.length; i++) {
+          progress = { n: i + 1, total: photos.length };
+          renderSubmit();
+          try {
+            await uploadPhoto(folder, photos[i]);
+          } catch (error) {
+            console.error(error);
+            failed++;
+          }
+        }
+
+        $('modalWaLink').href = whatsappLink(data, failed === 0);
+        draft = { key: '', id: '' };
+        form.reset();
+        clearFiles('license');
+        clearFiles('tech');
+        updateFormat();
+        openModal('ok', failed);
+      } catch (error) {
+        console.error(error);
+        setError('form', 'errSend');
+      } finally {
+        sending = false;
+        progress = null;
+        renderSubmit();
+      }
+    });
+
+    // ==================== МОДАЛЬНОЕ ОКНО ====================
+    function openModal(type, failedPhotos = 0) {
+      const ok = type === 'ok';
+      $('modalIconOk').style.display = ok ? '' : 'none';
+      $('modalIconWa').style.display = ok ? 'none' : '';
+      $('modalTitle').textContent = t(ok ? 'okTitle' : 'waTitle');
+      $('modalText').textContent = t(ok ? 'okText' : 'waText');
+      $('modalWarn').hidden = !failedPhotos;
+      $('modalWarn').textContent = failedPhotos ? t('okWarn', { n: failedPhotos }) : '';
+      $('modal').showModal();
+    }
+    $('modalClose').addEventListener('click', () => $('modal').close());
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) $('modal').close(); });
+
+    // ==================== ЗАПУСК ====================
+    $('telegramSupport').href = TELEGRAM_SUPPORT_URL;
+    document.querySelectorAll('[data-photos]').forEach((el) => { el.hidden = !isSupabaseReady(); });
+    setLang('ru');
+    document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+</body>
+</html>
