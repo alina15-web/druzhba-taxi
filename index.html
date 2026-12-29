@@ -133,6 +133,7 @@
     .chat-btn:hover { background: rgba(250, 204, 21, .12); }
     .chat-btn-main { background: #facc15; color: #18181b; }
     .chat-btn-main:hover { background: #eab308; }
+    .chat-btn:disabled { opacity: .7; cursor: wait; }
     .chat-field {
       width: 100%; min-width: 0; height: 46px; padding: 0 14px; border-radius: 12px;
       border: 1px solid #52525b; background: #09090b; color: #fff; font-size: 16px;
@@ -539,6 +540,11 @@
     // Номер WhatsApp для заявок, только цифры
     const WHATSAPP_NUMBER = '996708454586';
 
+    // Telegram: TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID вписываются НЕ сюда, а в Vercel -> Settings -> Environment Variables.
+    // Код этой страницы видят все посетители: с токеном из него чужой человек смог бы читать заявки водителей.
+    // Сайт передаёт заявку в api/telegram.js, а тот уже отправляет её в Telegram.
+    const TELEGRAM_API = '/api/telegram';
+
     // ==================== НАСТРОЙКИ ====================
     // Ссылка кнопки Telegram-поддержки. Можно заменить на https://t.me/имя_пользователя
     const TELEGRAM_SUPPORT_URL = 'https://t.me/+996708454586';
@@ -676,13 +682,15 @@
         chatQConnect: 'Как подключиться',
         chatFee: 'Комиссия парка DRUZHBA составляет всего 2% без скрытых платежей.',
         chatAddress: 'Наш офис находится по адресу: г. Бишкек, ул. Садыгалиева, 6',
-        chatConnect: 'Оставьте номер телефона здесь, и мы подготовим заявку для WhatsApp. Или заполните форму регистрации на сайте.',
+        chatConnect: 'Оставьте номер телефона, и менеджер свяжется с вами. Или заполните форму регистрации на сайте.',
         chatLicense: 'По вопросам лицензии на такси напишите менеджеру, он подскажет, что нужно в вашем случае.',
         chatContact: 'Наш номер в WhatsApp: +996 708 454 586. Напишите менеджеру или оставьте свой номер через кнопку «Как подключиться».',
         chatMore: 'Если нужны подробности, напишите менеджеру в WhatsApp.',
         chatUnknown: 'На этот вопрос лучше ответит менеджер. Напишите ему в WhatsApp, ваш вопрос уже будет в сообщении.',
-        chatReady: 'Заявка с номером {phone} готова. Нажмите «Отправить» в открывшемся WhatsApp. Если он не открылся, нажмите кнопку ниже.',
-        chatTyped: 'Заявка с номером {phone} готова. Нажмите кнопку ниже и отправьте сообщение в WhatsApp.',
+        chatConfirm: 'Проверьте номер и отправьте заявку, менеджер свяжется с вами.',
+        chatAccepted: 'Заявка принята! Менеджер свяжется с вами по номеру {phone}.',
+        chatFailed: 'Не получилось отправить заявку через сайт. Нажмите кнопку ниже и отправьте её в WhatsApp, номер {phone} уже в сообщении.',
+        chatSubmit: 'Отправить заявку',
         chatToWhatsapp: 'Отправить в WhatsApp',
         chatToForm: 'Перейти к форме',
         chatQuestion: 'Здравствуйте! У меня вопрос по таксопарку DRUZHBA: {text}'
@@ -813,13 +821,15 @@
         chatQConnect: 'Кантип катталуу керек',
         chatFee: 'DRUZHBA паркынын комиссиясы болгону 2%, жашыруун төлөмдөр жок.',
         chatAddress: 'Биздин офис: Бишкек ш., Садыгалиева көч., 6',
-        chatConnect: 'Телефон номериңизди ушул жерге жазыңыз, WhatsApp үчүн арыз даярдап беребиз. Же сайттагы каттоо формасын толтуруңуз.',
+        chatConnect: 'Телефон номериңизди калтырыңыз, менеджер сиз менен байланышат. Же сайттагы каттоо формасын толтуруңуз.',
         chatLicense: 'Такси лицензиясы боюнча менеджерге жазыңыз, сизге эмне керек экенин айтып берет.',
         chatContact: 'Биздин WhatsApp номерибиз: +996 708 454 586. Менеджерге жазыңыз же «Кантип катталуу керек» баскычы аркылуу номериңизди калтырыңыз.',
         chatMore: 'Кененирээк билүү үчүн менеджерге WhatsApp аркылуу жазыңыз.',
         chatUnknown: 'Бул суроого менеджер жакшыраак жооп берет. Ага WhatsApp аркылуу жазыңыз, сурооңуз билдирүүдө даяр турат.',
-        chatReady: '{phone} номери менен арыз даяр. Ачылган WhatsAppта «Жөнөтүү» баскычын басыңыз. Ачылбай калса, төмөнкү баскычты басыңыз.',
-        chatTyped: '{phone} номери менен арыз даяр. Төмөнкү баскычты басып, билдирүүнү WhatsApp аркылуу жөнөтүңүз.',
+        chatConfirm: 'Номерди текшерип, арызды жөнөтүңүз, менеджер сиз менен байланышат.',
+        chatAccepted: 'Арыз кабыл алынды! Менеджер сиз менен {phone} номери аркылуу байланышат.',
+        chatFailed: 'Арызды сайт аркылуу жөнөтүүгө мүмкүн болбоду. Төмөнкү баскычты басып, аны WhatsApp аркылуу жөнөтүңүз, {phone} номери билдирүүдө даяр турат.',
+        chatSubmit: 'Арызды жөнөтүү',
         chatToWhatsapp: 'WhatsApp аркылуу жөнөтүү',
         chatToForm: 'Формага өтүү',
         chatQuestion: 'Саламатсызбы! DRUZHBA таксопаркы боюнча суроом бар: {text}'
@@ -1096,6 +1106,28 @@
       await callSupabase('/storage/v1/object/documents/' + folder + '/' + name, type, photo, { 'x-upsert': 'false' });
     }
 
+    // Заявка в Telegram. Возвращает true, если Telegram её принял
+    async function notifyTelegram(data) {
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 12000);
+      try {
+        const response = await fetch(TELEGRAM_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, phone: data.phone.replace(/[^+\d]/g, ''), lang }),
+          keepalive: true,
+          signal: abort.signal
+        });
+        const result = await response.json();
+        return response.ok && result.ok === true;
+      } catch (error) {
+        console.error(error);
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     // Уменьшаем большие снимки: в хранилище лимит 10 МБ на фото, а мобильный интернет бывает медленным
     async function preparePhoto(item) {
       const { file, url } = item;
@@ -1160,6 +1192,16 @@
       return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
     }
 
+    function finishForm(data, failed) {
+      $('modalWaLink').href = whatsappLink(data, failed === 0);
+      draft = { key: '', id: '' };
+      form.reset();
+      clearFiles('license');
+      clearFiles('tech');
+      updateFormat();
+      openModal('ok', failed);
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
@@ -1169,6 +1211,7 @@
 
       if (!isSupabaseReady()) {
         const url = whatsappLink(data);
+        notifyTelegram({ source: 'form', ...data, saved: false });
         $('modalWaLink').href = url;
         window.open(url, '_blank', 'noopener');
         openModal('whatsapp'); // со ссылкой, если браузер заблокировал новую вкладку
@@ -1199,16 +1242,18 @@
           }
         }
 
-        $('modalWaLink').href = whatsappLink(data, failed === 0);
-        draft = { key: '', id: '' };
-        form.reset();
-        clearFiles('license');
-        clearFiles('tech');
-        updateFormat();
-        openModal('ok', failed);
+        // 3) Сообщение в Telegram. Заявка уже сохранена, поэтому сбой Telegram водителю не мешает
+        progress = null;
+        renderSubmit();
+        await notifyTelegram({ source: 'form', ...data, photos: photos.length - failed, folder, saved: true });
+        finishForm(data, failed);
       } catch (error) {
         console.error(error);
-        setError('form', 'errSend');
+        // База недоступна: пробуем передать заявку хотя бы в Telegram, фото водитель пришлёт в WhatsApp
+        progress = null;
+        renderSubmit();
+        if (await notifyTelegram({ source: 'form', ...data, saved: false })) finishForm(data, photos.length);
+        else setError('form', 'errSend');
       } finally {
         sending = false;
         progress = null;
@@ -1291,22 +1336,29 @@
       };
       showError();
       input.addEventListener('input', () => { m.value = input.value; m.error = false; showError(); });
-      const send = chatEl('button', 'chat-btn chat-btn-main', t('chatToWhatsapp'));
+      const send = chatEl('button', 'chat-btn chat-btn-main', t(m.sending ? 'fSending' : 'chatSubmit'));
       send.type = 'submit';
-      box.addEventListener('submit', (e) => {
+      send.disabled = Boolean(m.sending);
+      box.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (m.sending) return;
         const d = phoneDigits(input.value);
         m.error = d.length !== 9;
         showError();
         if (m.error) return input.focus();
         const phone = '+996 ' + prettyPhone(d);
-        window.open(chatApplication(phone), '_blank', 'noopener');
-        chatAdd({ user: true, text: phone }, { key: 'chatReady', phone });
+        m.sending = true;
+        renderChatMessage(m);
+        const ok = await notifyTelegram({ source: 'chat', phone });
+        m.sending = false;
+        m.value = '';
+        renderChatMessage(m);
+        chatAdd({ user: true, text: phone }, { key: ok ? 'chatAccepted' : 'chatFailed', phone, accepted: ok });
       });
       const link = chatEl('a', 'chat-btn', t('chatToForm'));
       link.href = '#register';
       link.addEventListener('click', () => toggleChat(false, false));
-      box.append(input, error, send, link);
+      box.append(input, error, send, link, chatEl('p', 'mt-3 text-sm text-zinc-400', t('fConsent')));
       return box;
     }
 
@@ -1314,7 +1366,7 @@
       const text = m.key ? t(m.key, m.phone ? { phone: m.phone } : {}) : m.text;
       const el = chatEl('div', 'chat-msg ' + (m.user ? 'chat-user' : 'chat-bot'), text);
       if (m.phoneForm) el.append(chatPhoneForm(m));
-      if (m.phone) el.append(chatWaButton(chatApplication(m.phone), 'chatToWhatsapp'));
+      if (m.phone) el.append(chatWaButton(chatApplication(m.phone), m.accepted ? 'heroWhatsapp' : 'chatToWhatsapp'));
       if (m.wa) el.append(chatWaButton(chatWhatsapp(m.question ? t('chatQuestion').replace('{text}', () => m.question) : t('waHello')), 'heroWhatsapp'));
       return el;
     }
@@ -1322,6 +1374,10 @@
     function renderChat() {
       $('chatLog').replaceChildren(...chatMessages.map(chatNode));
       $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    }
+
+    function renderChatMessage(m) {
+      $('chatLog').children[chatMessages.indexOf(m)].replaceWith(chatNode(m));
     }
 
     // Первое сообщение — вопрос водителя: прокручиваем к нему, чтобы ответ читался с начала
@@ -1338,7 +1394,7 @@
       const typed = text.match(/\+?\d[\d\s()-]{7,}\d/);
       if (typed) {
         const d = phoneDigits(typed[0]);
-        if (d.length === 9) return [{ key: 'chatTyped', phone: '+996 ' + prettyPhone(d) }];
+        if (d.length === 9) return [{ key: 'chatConfirm', phoneForm: true, value: '+996 ' + prettyPhone(d) }];
       }
       const low = text.toLowerCase().replaceAll('ё', 'е');
       const topics = CHAT_TOPICS.filter(([, words]) => words.test(low)).map(([topic]) => topic);
