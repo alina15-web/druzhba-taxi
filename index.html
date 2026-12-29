@@ -98,6 +98,61 @@
     dialog[open] { animation: pop .25s ease-out; }
     @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 
+    /* Онлайн-помощник */
+    .chat-toggle {
+      position: fixed; right: 88px; bottom: 20px; z-index: 30;
+      display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px;
+      border-radius: 99px; border: 2px solid #facc15; background: #18181b; color: #fff;
+      font-size: 15px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+    }
+    .chat-toggle:hover { background: #27272a; }
+    .chat {
+      position: fixed; right: 16px; bottom: 88px; z-index: 50;
+      display: flex; flex-direction: column; overflow: hidden;
+      width: min(380px, calc(100vw - 32px)); height: min(580px, calc(100dvh - 104px));
+      border-radius: 20px; border: 1px solid #3f3f46; background: #18181b; color: #f4f4f5;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .6); animation: pop .2s ease-out;
+    }
+    .chat[hidden] { display: none; }
+    .chat:focus { outline: none; }
+    /* Открыта экранная клавиатура: поднимаем чат над ней и убираем быстрые кнопки */
+    .chat.chat-kb { bottom: calc(var(--kb) + 8px); height: min(580px, calc(var(--vvh) - 16px)); }
+    .chat.chat-kb .chat-quick { display: none; }
+    .chat-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid #3f3f46; }
+    .chat-log {
+      position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #52525b transparent;
+      display: flex; flex-direction: column; gap: 10px; padding: 16px;
+    }
+    .chat-msg { max-width: 88%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+    .chat-bot { align-self: flex-start; background: #27272a; border-bottom-left-radius: 4px; }
+    .chat-user { align-self: flex-end; background: #facc15; color: #18181b; font-weight: 500; border-bottom-right-radius: 4px; }
+    .chat-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 10px; padding: 8px 12px;
+      border-radius: 12px; border: 1px solid #facc15; color: #facc15; font-weight: 700; line-height: 1.2; text-align: center;
+    }
+    .chat-btn:hover { background: rgba(250, 204, 21, .12); }
+    .chat-btn-main { background: #facc15; color: #18181b; }
+    .chat-btn-main:hover { background: #eab308; }
+    .chat-field {
+      width: 100%; min-width: 0; height: 46px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid #52525b; background: #09090b; color: #fff; font-size: 16px;
+    }
+    .chat-field::placeholder { color: #a1a1aa; }
+    .chat-error { margin-top: 6px; color: #fca5a5; font-size: 14px; }
+    .chat-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 0; border-top: 1px solid #3f3f46; }
+    .chat-quick button {
+      min-height: 44px; padding: 6px 8px; border-radius: 12px; border: 1px solid #52525b;
+      font-size: 14px; font-weight: 600; line-height: 1.2;
+    }
+    .chat-quick button:hover { border-color: #facc15; color: #facc15; }
+    .chat-form { display: flex; gap: 8px; padding: 10px 12px 12px; }
+    .chat-send { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #facc15; color: #18181b; }
+    .chat-send:hover { background: #eab308; }
+    @media (min-width: 640px) {
+      .chat-toggle { right: 96px; bottom: 28px; }
+      .chat { right: 24px; bottom: 96px; height: min(580px, calc(100dvh - 112px)); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       /* Если в системе отключена анимация, показываем текст целиком и без движения */
@@ -437,6 +492,29 @@
     <svg class="w-8 h-8" aria-hidden="true"><use href="#wa"/></svg>
   </a>
 
+  <!-- Онлайн-помощник: кнопка рядом с WhatsApp и окно чата над ними -->
+  <button type="button" id="chatToggle" class="chat-toggle" aria-expanded="false" aria-controls="chat">
+    <i data-lucide="message-circle" class="w-6 h-6 text-[#facc15] shrink-0"></i><span data-i18n="chatName"></span>
+  </button>
+  <section id="chat" class="chat" role="dialog" aria-labelledby="chatTitle" tabindex="-1" hidden>
+    <div class="chat-head">
+      <i data-lucide="message-circle" class="w-6 h-6 text-[#facc15] shrink-0"></i>
+      <h2 id="chatTitle" class="flex-1 font-bold text-lg" data-i18n="chatName"></h2>
+      <button type="button" id="chatClose" class="grid place-items-center w-11 h-11 rounded-xl hover:text-[#facc15]" data-i18n-aria="chatClose"><i data-lucide="x" class="w-6 h-6"></i></button>
+    </div>
+    <div id="chatLog" class="chat-log" role="log" tabindex="0" data-i18n-aria="chatLog"></div>
+    <div class="chat-quick">
+      <button type="button" data-chat="fee" data-i18n="chatQFee"></button>
+      <button type="button" data-chat="payout" data-i18n="chatQPayout"></button>
+      <button type="button" data-chat="address" data-i18n="chatQAddress"></button>
+      <button type="button" data-chat="connect" data-i18n="chatQConnect"></button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" class="chat-field" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" data-i18n-placeholder="chatInput" data-i18n-aria="chatInput">
+      <button type="submit" class="chat-send" data-i18n-aria="chatSend"><i data-lucide="send" class="w-5 h-5"></i></button>
+    </form>
+  </section>
+
   <!-- Модальное окно -->
   <dialog id="modal" aria-labelledby="modalTitle" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-ink-800 text-slate-200 p-0 overflow-hidden">
     <div class="checker"></div>
@@ -584,7 +662,30 @@
         a5: 'После отправки заявки менеджер подключит вас в течение 10 минут. Если на фото что-то не читается, мы напишем вам и попросим переснять.',
 
         city: 'Офис находится: г. Бишкек, ул. Садыгалиева, 6',
-        tgSupport: 'Поддержка в Telegram'
+        tgSupport: 'Поддержка в Telegram',
+
+        chatName: 'Онлайн-помощник',
+        chatClose: 'Закрыть чат',
+        chatLog: 'Сообщения чата',
+        chatInput: 'Напишите вопрос',
+        chatSend: 'Отправить',
+        chatHello: 'Здравствуйте! Я автоматический помощник таксопарка DRUZHBA. Выберите вопрос ниже или напишите свой.',
+        chatQFee: 'Комиссия парка',
+        chatQPayout: 'Вывод денег',
+        chatQAddress: 'Адрес офиса',
+        chatQConnect: 'Как подключиться',
+        chatFee: 'Комиссия парка DRUZHBA составляет всего 2% без скрытых платежей.',
+        chatAddress: 'Наш офис находится по адресу: г. Бишкек, ул. Садыгалиева, 6',
+        chatConnect: 'Оставьте номер телефона здесь, и мы подготовим заявку для WhatsApp. Или заполните форму регистрации на сайте.',
+        chatLicense: 'По вопросам лицензии на такси напишите менеджеру, он подскажет, что нужно в вашем случае.',
+        chatContact: 'Наш номер в WhatsApp: +996 708 454 586. Напишите менеджеру или оставьте свой номер через кнопку «Как подключиться».',
+        chatMore: 'Если нужны подробности, напишите менеджеру в WhatsApp.',
+        chatUnknown: 'На этот вопрос лучше ответит менеджер. Напишите ему в WhatsApp, ваш вопрос уже будет в сообщении.',
+        chatReady: 'Заявка с номером {phone} готова. Нажмите «Отправить» в открывшемся WhatsApp. Если он не открылся, нажмите кнопку ниже.',
+        chatTyped: 'Заявка с номером {phone} готова. Нажмите кнопку ниже и отправьте сообщение в WhatsApp.',
+        chatToWhatsapp: 'Отправить в WhatsApp',
+        chatToForm: 'Перейти к форме',
+        chatQuestion: 'Здравствуйте! У меня вопрос по таксопарку DRUZHBA: {text}'
       },
 
       kg: {
@@ -698,7 +799,30 @@
         a5: 'Арыз жөнөтүлгөндөн кийин менеджер сизди 10 мүнөттүн ичинде кошот. Сүрөттө бир нерсе окулбай калса, сизге жазып, кайра тартып берүүнү суранабыз.',
 
         city: 'Биздин кеңсе: Бишкек ш., Садыгалиева көч., 6',
-        tgSupport: 'Telegram аркылуу колдоо'
+        tgSupport: 'Telegram аркылуу колдоо',
+
+        chatName: 'Онлайн-жардамчы',
+        chatClose: 'Чатты жабуу',
+        chatLog: 'Чаттагы билдирүүлөр',
+        chatInput: 'Сурооңузду жазыңыз',
+        chatSend: 'Жөнөтүү',
+        chatHello: 'Саламатсызбы! Мен DRUZHBA таксопаркынын автоматтык жардамчысымын. Төмөндөн суроо тандаңыз же өзүңүз жазыңыз.',
+        chatQFee: 'Парктын комиссиясы',
+        chatQPayout: 'Акча чыгаруу',
+        chatQAddress: 'Офис дареги',
+        chatQConnect: 'Кантип катталуу керек',
+        chatFee: 'DRUZHBA паркынын комиссиясы болгону 2%, жашыруун төлөмдөр жок.',
+        chatAddress: 'Биздин офис: Бишкек ш., Садыгалиева көч., 6',
+        chatConnect: 'Телефон номериңизди ушул жерге жазыңыз, WhatsApp үчүн арыз даярдап беребиз. Же сайттагы каттоо формасын толтуруңуз.',
+        chatLicense: 'Такси лицензиясы боюнча менеджерге жазыңыз, сизге эмне керек экенин айтып берет.',
+        chatContact: 'Биздин WhatsApp номерибиз: +996 708 454 586. Менеджерге жазыңыз же «Кантип катталуу керек» баскычы аркылуу номериңизди калтырыңыз.',
+        chatMore: 'Кененирээк билүү үчүн менеджерге WhatsApp аркылуу жазыңыз.',
+        chatUnknown: 'Бул суроого менеджер жакшыраак жооп берет. Ага WhatsApp аркылуу жазыңыз, сурооңуз билдирүүдө даяр турат.',
+        chatReady: '{phone} номери менен арыз даяр. Ачылган WhatsAppта «Жөнөтүү» баскычын басыңыз. Ачылбай калса, төмөнкү баскычты басыңыз.',
+        chatTyped: '{phone} номери менен арыз даяр. Төмөнкү баскычты басып, билдирүүнү WhatsApp аркылуу жөнөтүңүз.',
+        chatToWhatsapp: 'WhatsApp аркылуу жөнөтүү',
+        chatToForm: 'Формага өтүү',
+        chatQuestion: 'Саламатсызбы! DRUZHBA таксопаркы боюнча суроом бар: {text}'
       }
     };
 
@@ -736,6 +860,7 @@
       renderFiles('tech');
       renderErrors();
       renderSubmit();
+      renderChat();
     }
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
@@ -809,21 +934,24 @@
     }
 
     // ==================== ФОРМА: ТЕЛЕФОН ====================
-    function phoneDigits() {
-      const raw = $('phone').value.trim();
+    function phoneDigits(raw = $('phone').value) {
+      raw = raw.trim();
       let d = raw.replace(/\D/g, '');
       if (d.startsWith('996') && (raw.startsWith('+') || d.length > 9)) d = d.slice(3);
       if (d.startsWith('0')) d = d.slice(1); // 0555 12-34-56
       return d;
     }
 
-    function formatPhone() {
-      const d = phoneDigits().slice(0, 9);
+    function prettyPhone(d) {
       let out = d.slice(0, 3);
       if (d.length > 3) out += ' ' + d.slice(3, 5);
       if (d.length > 5) out += '-' + d.slice(5, 7);
       if (d.length > 7) out += '-' + d.slice(7, 9);
-      $('phone').value = out;
+      return out;
+    }
+
+    function formatPhone() {
+      $('phone').value = prettyPhone(phoneDigits().slice(0, 9));
     }
 
     $('phone').addEventListener('input', (e) => {
@@ -1101,6 +1229,162 @@
     }
     $('modalClose').addEventListener('click', () => $('modal').close());
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) $('modal').close(); });
+
+    // ==================== ОНЛАЙН-ПОМОЩНИК ====================
+    // Сообщения хранятся ключами переводов, поэтому при смене языка вся переписка переводится
+    const chatMessages = [{ key: 'chatHello' }];
+
+    // Ключевые слова в вопросе водителя -> тема ответа (русский и кыргызский)
+    const CHAT_TOPICS = [
+      ['fee', /комис|процент|%|пайыз/],
+      ['payout', /деньг|денег|денеж|вывод|вывест|выплат|снять|карт[аеуы]|банк|namba|намба|элкарт|акча|каражат|чыгар|төлөм|толом/],
+      ['address', /адрес|офис|находит|садыгалиев|дарег|дарек|кеңсе|кенсе|кайда|жайгаш/],
+      ['license', /лиценз/],
+      ['docs', /документ|удостоверен|техпаспорт|(^|[^а-я])права([^а-я]|$)|күбөлүк|куболук/],
+      ['contact', /номер|телефон|whats|ватсап|вацап|контакт|позвон|менеджер|оператор|байланыш/],
+      ['connect', /подключ|регистр|устроит|стать водител|катта|кошул/]
+    ];
+
+    const CHAT_ANSWERS = {
+      fee: [{ key: 'chatFee' }],
+      payout: [{ key: 'a3' }],
+      address: [{ key: 'chatAddress' }],
+      license: [{ key: 'a1' }, { key: 'chatLicense', wa: true }],
+      docs: [{ key: 'a1' }],
+      contact: [{ key: 'chatContact', wa: true }],
+      connect: [{ key: 'chatConnect', phoneForm: true }]
+    };
+
+    const chatWhatsapp = (text) => 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+    const chatApplication = (phone) => chatWhatsapp(t('waHello') + '\n' + t('fPhone') + ': ' + phone);
+
+    function chatEl(tag, className, text) {
+      const el = document.createElement(tag);
+      el.className = className;
+      if (text) el.textContent = text;
+      return el;
+    }
+
+    function chatWaButton(href, key) {
+      const a = chatEl('a', 'chat-btn chat-btn-main', t(key));
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    }
+
+    function chatPhoneForm(m) {
+      const box = chatEl('form', 'mt-3');
+      box.noValidate = true;
+      const input = chatEl('input', 'chat-field');
+      input.type = 'tel';
+      input.autocomplete = 'tel';
+      input.placeholder = '+996 700 00-00-00';
+      input.value = m.value || '';
+      input.setAttribute('aria-label', t('fPhone'));
+      const error = chatEl('p', 'chat-error');
+      error.setAttribute('role', 'alert');
+      const showError = () => {
+        error.hidden = !m.error;
+        error.textContent = m.error ? t('errPhone') : '';
+        input.setAttribute('aria-invalid', Boolean(m.error));
+      };
+      showError();
+      input.addEventListener('input', () => { m.value = input.value; m.error = false; showError(); });
+      const send = chatEl('button', 'chat-btn chat-btn-main', t('chatToWhatsapp'));
+      send.type = 'submit';
+      box.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = phoneDigits(input.value);
+        m.error = d.length !== 9;
+        showError();
+        if (m.error) return input.focus();
+        const phone = '+996 ' + prettyPhone(d);
+        window.open(chatApplication(phone), '_blank', 'noopener');
+        chatAdd({ user: true, text: phone }, { key: 'chatReady', phone });
+      });
+      const link = chatEl('a', 'chat-btn', t('chatToForm'));
+      link.href = '#register';
+      link.addEventListener('click', () => toggleChat(false, false));
+      box.append(input, error, send, link);
+      return box;
+    }
+
+    function chatNode(m) {
+      const text = m.key ? t(m.key, m.phone ? { phone: m.phone } : {}) : m.text;
+      const el = chatEl('div', 'chat-msg ' + (m.user ? 'chat-user' : 'chat-bot'), text);
+      if (m.phoneForm) el.append(chatPhoneForm(m));
+      if (m.phone) el.append(chatWaButton(chatApplication(m.phone), 'chatToWhatsapp'));
+      if (m.wa) el.append(chatWaButton(chatWhatsapp(m.question ? t('chatQuestion').replace('{text}', () => m.question) : t('waHello')), 'heroWhatsapp'));
+      return el;
+    }
+
+    function renderChat() {
+      $('chatLog').replaceChildren(...chatMessages.map(chatNode));
+      $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    }
+
+    // Первое сообщение — вопрос водителя: прокручиваем к нему, чтобы ответ читался с начала
+    function chatAdd(...items) {
+      chatMessages.push(...items);
+      const nodes = items.map(chatNode);
+      $('chatLog').append(...nodes);
+      $('chatLog').scrollTop = nodes[0].offsetTop - 12;
+    }
+
+    const chatAnswer = (topic) => CHAT_ANSWERS[topic].map((m) => ({ ...m }));
+
+    function chatReply(text) {
+      const typed = text.match(/\+?\d[\d\s()-]{7,}\d/);
+      if (typed) {
+        const d = phoneDigits(typed[0]);
+        if (d.length === 9) return [{ key: 'chatTyped', phone: '+996 ' + prettyPhone(d) }];
+      }
+      const low = text.toLowerCase().replaceAll('ё', 'е');
+      const topics = CHAT_TOPICS.filter(([, words]) => words.test(low)).map(([topic]) => topic);
+      if (!topics.length) return [{ key: 'chatUnknown', wa: true, question: text }];
+      // Вопрос сразу на несколько тем: отвечаем на две и даём связь с менеджером
+      const answers = topics.slice(0, 2).flatMap(chatAnswer);
+      if (topics.length > 1 && !answers.some((m) => m.wa)) answers.push({ key: 'chatMore', wa: true, question: text });
+      return answers;
+    }
+
+    function toggleChat(open, returnFocus = true) {
+      $('chat').hidden = !open;
+      $('chatToggle').setAttribute('aria-expanded', open);
+      if (open) {
+        $('chat').focus({ preventScroll: true });
+        $('chatLog').scrollTop = $('chatLog').scrollHeight;
+      } else if (returnFocus) {
+        $('chatToggle').focus({ preventScroll: true });
+      }
+    }
+
+    $('chatToggle').addEventListener('click', () => toggleChat($('chat').hidden));
+    $('chatClose').addEventListener('click', () => toggleChat(false));
+    $('chat').addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleChat(false); });
+    document.querySelectorAll('[data-chat]').forEach((btn) => {
+      btn.addEventListener('click', () => chatAdd({ user: true, key: btn.dataset.i18n }, ...chatAnswer(btn.dataset.chat)));
+    });
+    $('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('chatInput').value.trim();
+      if (!text) return;
+      $('chatInput').value = '';
+      chatAdd({ user: true, text }, ...chatReply(text));
+    });
+
+    if (window.visualViewport) {
+      const fitChat = () => {
+        const v = window.visualViewport;
+        const kb = Math.max(0, window.innerHeight - v.height - v.offsetTop);
+        $('chat').classList.toggle('chat-kb', v.scale === 1 && kb > 120);
+        $('chat').style.setProperty('--kb', kb + 'px');
+        $('chat').style.setProperty('--vvh', v.height + 'px');
+      };
+      window.visualViewport.addEventListener('resize', fitChat);
+      window.visualViewport.addEventListener('scroll', fitChat);
+    }
 
     // ==================== ЗАПУСК ====================
     $('telegramSupport').href = TELEGRAM_SUPPORT_URL;
